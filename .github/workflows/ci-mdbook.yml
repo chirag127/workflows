@@ -1,7 +1,6 @@
 # Pure GitHub Actions — mdBook books (janaushdhi-book).
 # Downstream: uses: chirag127/workflows/.github/workflows/ci-mdbook.yml@main
-# Replaces the dead Dagger engine (registry.dagger.io/engine:v0.21.8) with native steps.
-# Mirrors dagger/mdbook: skip gracefully when no book.toml, else `mdbook test` (lint) + `mdbook build`.
+# Steps: skip gracefully when no book.toml, else `mdbook test` (lint) + `mdbook build`.
 # Uses the prebuilt mdbook v0.4.40 release binary (no cargo build / cargo-registry cache needed).
 name: ci-mdbook
 on:

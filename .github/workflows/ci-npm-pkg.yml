@@ -1,7 +1,6 @@
 # Pure GitHub Actions — publishable npm packages (api-fleet-template, @oriz/* scope).
 # Downstream: uses: chirag127/workflows/.github/workflows/ci-npm-pkg.yml@main
-# Replaces the dead Dagger engine (registry.dagger.io/engine:v0.21.8) with native steps.
-# Mirrors dagger/npm-pkg: pnpm install (ignore-scripts) -> lint + typecheck + test (--if-present) -> build (required).
+# Steps: pnpm install (ignore-scripts) -> lint + typecheck + test (--if-present) -> build (required).
 # pnpm store cached (was cacheVolume("pnpm-store")). Publish stays umbrella-only, not part of ci().
 name: ci-npm-pkg
 on:

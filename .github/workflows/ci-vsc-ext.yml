@@ -1,7 +1,6 @@
 # Pure GitHub Actions — VS Code extensions (sops-lens-vsc-ext).
 # Downstream: uses: chirag127/workflows/.github/workflows/ci-vsc-ext.yml@main
-# Replaces the dead Dagger engine (registry.dagger.io/engine:v0.21.8) with native steps.
-# Mirrors dagger/vsc-ext: pnpm install (ignore-scripts) -> lint + typecheck (--if-present)
+# Steps: pnpm install (ignore-scripts) -> lint + typecheck (--if-present)
 #   -> build (runs `build` then `compile` if present — some VS Code exts use tsc-native `compile`).
 # pnpm store cached (was cacheVolume("pnpm-store")). Package/publish stay umbrella-only, not part of ci().
 name: ci-vsc-ext

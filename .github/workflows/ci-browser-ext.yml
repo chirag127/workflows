@@ -1,7 +1,6 @@
 # Pure GitHub Actions — browser extensions (bookmark-mind-bs-ext, ai-rewrite).
 # Downstream: uses: chirag127/workflows/.github/workflows/ci-browser-ext.yml@main
-# Replaces the dead Dagger engine (registry.dagger.io/engine:v0.21.8) with native steps.
-# Mirrors dagger/browser-ext: pnpm install (ignore-scripts) -> lint + typecheck -> build.
+# Steps: pnpm install (ignore-scripts) -> lint + typecheck -> build.
 # Missing scripts are no-ops via `pnpm run --if-present`. pnpm store cached (was cacheVolume("pnpm-store")).
 name: ci-browser-ext
 on:

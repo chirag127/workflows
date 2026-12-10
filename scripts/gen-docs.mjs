@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const WF_DIR = join(ROOT, ".github", "workflows");
 const OUT_DIR = join(ROOT, "site");
-const PIN_TAG = "v1"; // downstream pins @v1 (see README § Version pinning)
+const PIN_TAG = "main"; // downstream pins @main (see README)
 
 // ---- parse ci-*.yml adapters -------------------------------------------
 const files = readdirSync(WF_DIR)
@@ -32,9 +32,7 @@ function parseAdapter(file) {
 	}
 
 	const name = (raw.match(/^name:\s*(.+)$/m) || [])[1]?.trim() || file;
-	const moduleRef = (raw.match(/module:\s*(\S+)/) || [])[1] || null;
 	const call = (raw.match(/call:\s*(.+)$/m) || [])[1]?.trim() || null;
-	const engine = moduleRef ? "dagger" : "pnpm";
 
 	// secrets under workflow_call.secrets
 	const secrets = [];
@@ -52,7 +50,7 @@ function parseAdapter(file) {
 		comments[0] ||
 		"";
 
-	return { file, name, desc, moduleRef, call, engine, secrets, comments };
+	return { file, name, desc, call, secrets, comments };
 }
 
 const adapters = files.map(parseAdapter);
@@ -85,23 +83,18 @@ const TICKS = ["tl", "tr", "bl", "br"]
 	.map((p) => `<span class="tick tick-${p}" aria-hidden="true"></span>`)
 	.join("");
 
-const daggerCount = new Set(
-	adapters.filter((a) => a.engine === "dagger").map((a) => a.moduleRef),
-).size;
-
 const card = (a, i) => `
   <article class="sheet" data-name="${esc(a.name)} ${esc(a.repoClass)} ${esc(a.file)}" tabindex="-1">
     ${TICKS}
     <header class="sheet-hd">
       <span class="ref">A${String(i + 1).padStart(2, "0")}</span>
       <h3>${esc(a.name)}</h3>
-      <span class="engine engine-${a.engine}">${a.engine === "dagger" ? "dagger call" : "pnpm build"}</span>
+      <span class="engine engine-pnpm">github actions</span>
     </header>
     ${a.repoClass ? `<p class="klass"><span>for</span> ${esc(a.repoClass)}</p>` : ""}
     ${a.desc ? `<p class="desc">${esc(a.desc)}</p>` : ""}
     <dl class="specs">
       <dt>file</dt><dd><code>${esc(a.file)}</code></dd>
-      ${a.moduleRef ? `<dt>module</dt><dd><code>${esc(a.moduleRef.replace("github.com/chirag127/workflows/", ""))}</code></dd>` : ""}
       ${a.call ? `<dt>call</dt><dd><code>${esc(a.call)}</code></dd>` : ""}
       <dt>secrets</dt><dd>${
 				a.secrets.length
@@ -124,7 +117,7 @@ const now = new Date().toISOString().slice(0, 10);
 
 // signature: schematic pipeline flow diagram (hairline SVG)
 const flowSvg = `
-<svg class="flow" viewBox="0 0 920 120" role="img" aria-label="Pipeline: downstream repo calls workflow adapter, which runs dagger call, invoking a Dagger module.">
+<svg class="flow" viewBox="0 0 920 120" role="img" aria-label="Pipeline: downstream repo calls a workflow adapter, which installs dependencies and runs lint, typecheck and build.">
   <defs>
     <marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
       <path d="M0,0 L6,3 L0,6 Z" fill="var(--amber)"/>
@@ -133,8 +126,8 @@ const flowSvg = `
   ${[
 		{ x: 8, label: "downstream", sub: "ci.yml pin" },
 		{ x: 240, label: "adapter", sub: "ci-*.yml" },
-		{ x: 472, label: "dagger call", sub: "ci --source=." },
-		{ x: 704, label: "module", sub: "dagger/*" },
+		{ x: 472, label: "install", sub: "pnpm / toolchain" },
+		{ x: 704, label: "verify", sub: "lint, typecheck, build" },
 	]
 		.map(
 			(n) => `
@@ -161,7 +154,7 @@ const html = `<!doctype html>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>workflows — reusable CI adapter catalog</title>
-<meta name="description" content="Blueprint catalog of ${adapters.length} reusable GitHub Actions workflow adapters + Dagger modules for the chirag127 fleet. Copy-paste pin snippets."/>
+<meta name="description" content="Blueprint catalog of ${adapters.length} reusable GitHub Actions workflow adapters for the chirag127 fleet. Copy-paste pin snippets."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
@@ -238,7 +231,6 @@ main{padding:8px 0 40px}
 .ref{font-family:var(--mono);font-size:11px;color:var(--accent);border:1px solid var(--line);padding:1px 6px}
 .sheet-hd h3{font-family:var(--disp);font-weight:600;font-size:1.2rem;margin:0;flex:1;letter-spacing:.01em}
 .engine{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;padding:2px 7px;border:1px solid var(--line);color:var(--muted)}
-.engine-dagger{color:var(--cyan);border-color:var(--cyan)}
 .engine-pnpm{color:var(--amber);border-color:var(--amber)}
 .klass{margin:12px 0 0;font-size:.92rem}
 .klass span{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
@@ -278,11 +270,10 @@ footer a:hover{color:var(--accent)}
   <header class="top">
     <p class="kicker">Reusable CI Plumbing · chirag127 fleet</p>
     <h1>WORK<span class="u">FLOWS</span></h1>
-    <p class="lede">A catalog of thin GitHub Actions adapters. Each one is a 5-line pin in a downstream repo; the real build/deploy logic lives in locally-reproducible Dagger TypeScript modules. Copy a pin, drop it in, done.</p>
+    <p class="lede">A catalog of reusable GitHub Actions workflows. Each one is a 5-line pin in a downstream repo running native GitHub Actions steps. Copy a pin, drop it in, done.</p>
     <div class="meta-row">
       <span><b>${adapters.length}</b> workflow adapters</span>
-      <span><b>${daggerCount}</b> dagger modules wired</span>
-      <span>pin tag <b>@${PIN_TAG}</b></span>
+      <span>pin ref <b>@${PIN_TAG}</b></span>
       <span>rev <b>${now}</b></span>
     </div>
     ${flowSvg}
@@ -304,7 +295,7 @@ ${cards}
   </main>
 
   <footer>
-    <span>chirag127/workflows · MIT · Dagger-backed CI adapters</span>
+    <span>chirag127/workflows · MIT · GitHub Actions CI adapters</span>
     <span>generated by <code>scripts/gen-docs.mjs</code> — stdlib, zero deps</span>
   </footer>
 </div>
@@ -349,5 +340,5 @@ writeFileSync(join(OUT_DIR, "index.html"), html);
 // Pages: disable Jekyll so paths with _ are served verbatim
 writeFileSync(join(OUT_DIR, ".nojekyll"), "");
 console.log(
-	`gen-docs: wrote site/index.html — ${adapters.length} adapters, ${daggerCount} dagger modules`,
+	`gen-docs: wrote site/index.html — ${adapters.length} adapters`,
 );

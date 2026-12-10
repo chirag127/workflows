@@ -1,7 +1,6 @@
 # Pure GitHub Actions — Astro PWAs (ncert-textbooks-app, janaushdhi-medicine-finder-app, lore-app).
 # Downstream: uses: chirag127/workflows/.github/workflows/ci-astro-pwa.yml@main
-# Replaces the dead Dagger engine (registry.dagger.io/engine:v0.21.8) with native steps.
-# Mirrors dagger/astro-pwa: pnpm install (ignore-scripts) -> lint + typecheck (--if-present) -> build (required).
+# Steps: pnpm install (ignore-scripts) -> lint + typecheck (--if-present) -> build (required).
 # pnpm store cached (was cacheVolume("pnpm-store")).
 name: ci-astro-pwa
 on:

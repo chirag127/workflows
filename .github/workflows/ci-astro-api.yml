@@ -1,7 +1,6 @@
 # Pure GitHub Actions — Astro static APIs (constants, countries-plus, dynasties, ragas, rto, mmi-tickertape).
 # Downstream: uses: chirag127/workflows/.github/workflows/ci-astro-api.yml@v1
-# Replaces the dead Dagger engine (registry.dagger.io/engine:v0.21.8) with native steps.
-# Mirrors dagger/astro-api: pnpm install (ignore-scripts) -> lint + typecheck (--if-present) -> build (required).
+# Steps: pnpm install (ignore-scripts) -> lint + typecheck (--if-present) -> build (required).
 # pnpm store cached (was cacheVolume("pnpm-store")). No tests (API repos are data-first).
 name: ci-astro-api
 on:

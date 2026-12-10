@@ -2,8 +2,7 @@
 #   oriz-currency-rates, oriz-flow-fii-dii, oriz-gold-silver, oriz-ifsc, india-budget,
 #   india-petrol-diesel, india-train-schedules).
 # Downstream: uses: chirag127/workflows/.github/workflows/ci-data-scrape-api.yml@main
-# Replaces the dead Dagger engine (registry.dagger.io/engine:v0.21.8) with native steps.
-# Mirrors dagger/data-scrape-api: lint (advisory) + JSON validation (gate). No Astro build.
+# Steps: lint (advisory) + JSON validation (gate). No Astro build.
 # Scrape execution is left to each repo's own workflow.
 name: ci-data-scrape-api
 on:

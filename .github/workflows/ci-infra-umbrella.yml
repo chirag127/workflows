@@ -1,7 +1,6 @@
 # Pure GitHub Actions — workspace umbrella + infra-adjacent repos (hermes-config, agent-skills).
 # Downstream: uses: chirag127/workflows/.github/workflows/ci-infra-umbrella.yml@main
-# Replaces the dead Dagger engine (registry.dagger.io/engine:v0.21.8) with native steps.
-# Mirrors dagger/infra-umbrella: validate .mcp.json parses, .env.example mirrors .env,
+# Steps: validate .mcp.json parses, .env.example mirrors .env,
 #   and knowledge/**.md OKF frontmatter has a type: field. jq is preinstalled on ubuntu-latest.
 name: ci-infra-umbrella
 on:

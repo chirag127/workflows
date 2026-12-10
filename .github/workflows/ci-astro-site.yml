@@ -1,4 +1,4 @@
-# Direct pnpm build — replaces Dagger adapter (Dagger Cloud required for v8.4.1)
+# Pure GitHub Actions — Astro sites: pnpm install -> build.
 name: ci-astro-site
 on:
   workflow_call:
