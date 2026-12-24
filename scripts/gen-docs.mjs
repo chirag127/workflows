@@ -322,9 +322,15 @@ q.addEventListener('input',()=>{
 // copy pin
 grid.addEventListener('click',async e=>{
   const b=e.target.closest('.copy');if(!b)return;
-  try{await navigator.clipboard.writeText(b.dataset.copy);}
-  catch{const ta=document.createElement('textarea');ta.value=b.dataset.copy;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
-  const o=b.textContent;b.textContent='copied';b.classList.add('ok');
+  let copied=false;
+  try{await navigator.clipboard.writeText(b.dataset.copy);copied=true;}
+  catch{
+    const ta=document.createElement('textarea');ta.value=b.dataset.copy;
+    try{document.body.appendChild(ta);ta.select();copied=document.execCommand('copy');}
+    catch{copied=false;}
+    finally{ta.remove();}
+  }
+  const o=b.textContent;b.textContent=copied?'copied':'copy failed';b.classList.toggle('ok',copied);
   setTimeout(()=>{b.textContent=o;b.classList.remove('ok');},1400);
 });
 // theme toggle (persisted)
