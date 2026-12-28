@@ -47,6 +47,5 @@ stdlib only).
 - Keep all workflows pure GitHub Actions (no Dagger).
 - GitHub Pages serves from `https://chirag127.github.io/workflows/` (no custom
   CNAME).
-- Follow OKF v0.3 for `okf/`: modify or delete stale notes in place rather than
-  deprecating them, and never create `log.md`.
+- Follow OKF v0.3 for `okf/`. Update supported facts in place. Preserve provenance and verification history; use OKF deprecation with a successor when retiring or moving a concept. Never create or append to `log.md`.
 - Keep `main` as the only long-lived branch.
