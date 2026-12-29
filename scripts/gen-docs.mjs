@@ -5,6 +5,7 @@
 // workflow adapters with copy-paste pin snippets.
 //
 // No dependencies. Run: node scripts/gen-docs.mjs
+import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +14,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const WF_DIR = join(ROOT, ".github", "workflows");
 const OUT_DIR = join(ROOT, "site");
 const PIN_TAG = "main"; // downstream pins @main (see README)
+const THEME_HASH = "41508fd15c63b339c84f26c7e3e262a3cfdd671e24c3d9b6f53cfdacfa8ba6ba";
+const theme = readFileSync(join(ROOT, "assets", "oriz-design.css"));
+if (createHash("sha256").update(theme).digest("hex") !== THEME_HASH) {
+	throw new Error("Unapproved Oriz theme stylesheet hash");
+}
 
 // ---- parse ci-*.yml adapters -------------------------------------------
 const files = readdirSync(WF_DIR)
@@ -149,30 +155,29 @@ const flowSvg = `
 const cards = adapters.map(card).join("\n");
 
 const html = `<!doctype html>
-<html lang="en" data-theme="blueprint">
+<html lang="en" class="oriz-static">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>workflows — reusable CI adapter catalog</title>
 <meta name="description" content="Blueprint catalog of ${adapters.length} reusable GitHub Actions workflow adapters for the chirag127 fleet. Copy-paste pin snippets."/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="stylesheet" href="assets/oriz-design.css"/>
+<script>
+const systemTheme=matchMedia('(prefers-color-scheme: dark)');
+let savedTheme;try{savedTheme=localStorage.getItem('wf-theme');}catch{}
+const preference=savedTheme==='blueprint'?'dark':savedTheme==='ozalid'?'light':savedTheme;
+if(preference==='light'||preference==='dark')document.documentElement.dataset.theme=preference;
+const applyTheme=()=>document.documentElement.classList.toggle('dark',document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&systemTheme.matches));
+applyTheme();systemTheme.addEventListener('change',applyTheme);
+</script>
 <style>
 :root{
-  --navy:#0d1b2a; --cyanotype:#13315c; --cyan:#56ccf2; --amber:#ffb703;
-  --paper:#eef0e2; --ink:#14213d;
-  --grid:rgba(86,204,242,.10); --grid-strong:rgba(86,204,242,.18);
-  --bg:var(--navy); --panel:#0f2138; --fg:#dbe7f0; --muted:#8aa6bd;
-  --line:rgba(86,204,242,.32); --accent:var(--amber); --link:var(--cyan);
-  --disp:"Chakra Petch",system-ui,sans-serif;
-  --body:"IBM Plex Sans",system-ui,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,monospace;
-}
-html[data-theme="ozalid"]{
-  --bg:var(--paper); --panel:#f7f8ef; --fg:#1a2b3d; --muted:#5a6b7a;
-  --line:rgba(20,33,61,.30); --accent:#b26a00; --link:#0b5e8a;
-  --grid:rgba(20,33,61,.07); --grid-strong:rgba(20,33,61,.13);
+  --cyanotype:var(--muted); --cyan:var(--primary); --amber:var(--primary);
+  --grid:color-mix(in srgb,var(--primary) 7%,transparent); --grid-strong:color-mix(in srgb,var(--primary) 13%,transparent);
+  --bg:var(--background); --panel:var(--card); --fg:var(--foreground);
+  --line:var(--border); --accent:var(--primary); --link:var(--primary);
+  --disp:var(--font-sans); --body:var(--font-sans); --mono:ui-monospace,monospace;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -199,26 +204,26 @@ header.top{padding:40px 0 24px}
 .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
 h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.4rem,7vw,4.6rem);line-height:.95;margin:0;letter-spacing:.02em}
 h1 .u{color:var(--cyan)}
-.lede{max-width:60ch;color:var(--muted);margin:16px 0 0;font-size:1.05rem}
-.meta-row{display:flex;flex-wrap:wrap;gap:22px;margin-top:22px;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.lede{max-width:60ch;color:var(--muted-foreground);margin:16px 0 0;font-size:1.05rem}
+.meta-row{display:flex;flex-wrap:wrap;gap:22px;margin-top:22px;font-family:var(--mono);font-size:12.5px;color:var(--muted-foreground)}
 .meta-row b{color:var(--fg);font-weight:500}
 
 .flow{width:100%;height:auto;margin:30px 0 6px;max-width:920px}
 .flow rect{fill:none;stroke:var(--line);stroke-width:1}
 .flow .n-label{fill:var(--fg);font-family:var(--disp);font-weight:600;font-size:15px;text-anchor:middle}
-.flow .n-sub{fill:var(--muted);font-family:var(--mono);font-size:10.5px;text-anchor:middle;letter-spacing:.04em}
+.flow .n-sub{fill:var(--muted-foreground);font-family:var(--mono);font-size:10.5px;text-anchor:middle;letter-spacing:.04em}
 .flow .wire{stroke:var(--amber);stroke-width:1.4}
 
 .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:26px 0 6px}
-.search{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:9px 12px;background:var(--panel)}
-.search span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.search{flex:1 1 18rem;min-width:220px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:9px 12px;background:var(--panel)}
+.search span{flex-shrink:0;white-space:nowrap;font-family:var(--mono);font-size:12px;color:var(--muted-foreground)}
 .search input{flex:1;background:transparent;border:0;color:var(--fg);font-family:var(--mono);font-size:14px;outline:none}
-.count{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.count{font-family:var(--mono);font-size:12px;color:var(--muted-foreground)}
 .btn{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:transparent;color:var(--fg);border:1px solid var(--line);padding:9px 14px;cursor:pointer}
 .btn:hover{border-color:var(--accent);color:var(--accent)}
 
 main{padding:8px 0 40px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
 
 .sheet{position:relative;border:1px solid var(--line);background:var(--panel);padding:20px 18px 18px}
 .sheet[hidden]{display:none}
@@ -230,21 +235,20 @@ main{padding:8px 0 40px}
 .sheet-hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .ref{font-family:var(--mono);font-size:11px;color:var(--accent);border:1px solid var(--line);padding:1px 6px}
 .sheet-hd h3{font-family:var(--disp);font-weight:600;font-size:1.2rem;margin:0;flex:1;letter-spacing:.01em}
-.engine{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;padding:2px 7px;border:1px solid var(--line);color:var(--muted)}
+.engine{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;padding:2px 7px;border:1px solid var(--line);color:var(--muted-foreground)}
 .engine-pnpm{color:var(--amber);border-color:var(--amber)}
 .klass{margin:12px 0 0;font-size:.92rem}
-.klass span{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
-.desc{margin:8px 0 0;color:var(--muted);font-size:.9rem}
+.klass span{font-family:var(--mono);font-size:11px;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:.1em}
+.desc{margin:8px 0 0;color:var(--muted-foreground);font-size:.9rem}
 .specs{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:14px 0 0;font-size:.82rem}
-.specs dt{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding-top:2px}
+.specs dt{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-foreground);padding-top:2px}
 .specs dd{margin:0}
 .specs code{font-size:.8rem;color:var(--fg);word-break:break-all}
 .secret{font-family:var(--mono);font-size:11px;background:var(--cyanotype);color:var(--cyan);padding:1px 6px;border-radius:2px}
-html[data-theme="ozalid"] .secret{background:#dfe6ef;color:var(--link)}
-.secret.none{background:transparent;border:1px dashed var(--line);color:var(--muted)}
+.secret.none{background:transparent;border:1px dashed var(--line);color:var(--muted-foreground)}
 .pin{margin-top:16px;border:1px solid var(--line)}
 .pin-bar{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--panel) 60%,var(--bg))}
-.pin-bar span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.pin-bar span{font-family:var(--mono);font-size:11px;color:var(--muted-foreground)}
 .copy{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:transparent;border:1px solid var(--line);color:var(--fg);padding:3px 10px;cursor:pointer}
 .copy:hover{border-color:var(--accent);color:var(--accent)}
 .copy.ok{border-color:var(--cyan);color:var(--cyan)}
@@ -255,16 +259,25 @@ html[data-theme="ozalid"] .secret{background:#dfe6ef;color:var(--link)}
 .cartouche div{padding:6px 9px;border-right:1px solid var(--line);border-top:1px solid var(--line)}
 .cartouche div:nth-child(-n+3){border-top:0}
 .cartouche div:nth-child(3n){border-right:0}
-.cartouche b{display:block;color:var(--muted);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}
+.cartouche b{display:block;color:var(--muted-foreground);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}
 .cartouche .val{color:var(--fg)}
 @media (max-width:560px){.cartouche{display:none}}
 
-footer{padding:26px 0 40px;border-top:1px solid var(--line);margin-top:20px;font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+footer{padding:26px 0 40px;border-top:1px solid var(--line);margin-top:20px;font-family:var(--mono);font-size:12px;color:var(--muted-foreground);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
 footer a{text-decoration:none}
 footer a:hover{color:var(--accent)}
+.kicker,.meta-row,.search span,.count,.btn,.ref,.engine,.klass span,.specs,.specs dt,.specs code,.secret,.pin-bar span,.copy,.pin pre,.cartouche,.cartouche b,footer{font-size:.875rem}
+.desc,.klass{font-size:1rem}
+.btn,.copy,.search input{min-height:44px}
+.search{min-width:0;max-width:100%}.search input{min-width:0;width:100%}
+.sheet,.pin,.sheet-hd>*{min-width:0}
+a{text-decoration:underline;text-underline-offset:.2em}
+.search:focus-within{outline:3px solid var(--ring);outline-offset:3px}
+@media(max-width:560px){.frame{margin:8px}.wrap{padding-inline:12px}.search{flex-basis:100%}}
 </style>
 </head>
 <body>
+<a class="oriz-skip" href="#main">Skip to content</a>
 <div class="frame">
 <div class="wrap">
   <header class="top">
@@ -283,12 +296,12 @@ footer a:hover{color:var(--accent)}
         <input id="q" type="search" placeholder="repo class, name, file…" aria-label="Filter workflow adapters"/>
       </label>
       <span class="count" id="count">${adapters.length} shown</span>
-      <button class="btn" id="theme" type="button" aria-label="Toggle blueprint / ozalid theme">theme</button>
+      <button class="btn" id="theme" type="button" aria-label="Switch to dark theme">theme</button>
       <a class="btn" href="https://github.com/chirag127/workflows" style="text-decoration:none">repo ↗</a>
     </div>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
     <div class="grid" id="grid">
 ${cards}
     </div>
@@ -335,13 +348,16 @@ grid.addEventListener('click',async e=>{
 });
 // theme toggle (persisted)
 const root=document.documentElement,tb=document.getElementById('theme');
-const saved=localStorage.getItem('wf-theme');if(saved)root.dataset.theme=saved;
-tb.addEventListener('click',()=>{const t=root.dataset.theme==='ozalid'?'blueprint':'ozalid';root.dataset.theme=t;localStorage.setItem('wf-theme',t);});
+const updateTheme=()=>{applyTheme();tb.setAttribute('aria-label',root.classList.contains('dark')?'Switch to light theme':'Switch to dark theme');};
+updateTheme();systemTheme.addEventListener('change',updateTheme);
+tb.addEventListener('click',()=>{const t=root.classList.contains('dark')?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('wf-theme',t);}catch{}updateTheme();});
 </script>
 </body>
 </html>`;
 
-mkdirSync(OUT_DIR, { recursive: true });
+mkdirSync(join(OUT_DIR, "assets"), { recursive: true });
+writeFileSync(join(OUT_DIR, "assets", "oriz-design.css"), theme);
+writeFileSync(join(OUT_DIR, "assets", "oriz-design.sha256"), `${THEME_HASH}  oriz-design.css\n`);
 writeFileSync(join(OUT_DIR, "index.html"), html);
 // Pages: disable Jekyll so paths with _ are served verbatim
 writeFileSync(join(OUT_DIR, ".nojekyll"), "");
